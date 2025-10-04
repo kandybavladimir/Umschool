@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16.1
+    container_name: db
+    restart: always
+    ports:
+      - "5959:5432"
+    env_file:
+      - .env
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts/db_init.sql:/docker-entrypoint-initdb.d/db_init.sql
+    networks:
+      - postgres_network
+
+volumes:
+  postgres_data:
+
+networks:
+  postgres_network:
+    driver: bridge
